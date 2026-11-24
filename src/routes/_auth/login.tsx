@@ -1,51 +1,43 @@
-import { Button, FieldError, Form, Input, Label, TextField } from '@heroui/react';
+import { Button, Form } from '@heroui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+import { FormTextField } from '@/components/form-text-field';
+import { useLogin } from '@/hooks/use-login';
+import { getErrorMessage } from '@/api/client';
+
+const schema = z.object({
+  email: z.string().email({ message: 'Please enter a valid email address' }),
+  password: z.string().regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/, { message: 'Use 8+ characters with upper and lower case, a number and a symbol' }),
+})
 
 export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
 })
 
 function LoginPage() {
+  const { control, handleSubmit } = useForm<z.input<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: '', password: '' },
+  })
+
+  const { mutate, isPending, error } = useLogin()
+
+  const userLogin = (values: z.output<typeof schema>) => mutate(values)
+
   return (
     <>
-      <Form className='space-y-4.5 my-6'>
+      <Form className='space-y-4.5 my-6' onSubmit={handleSubmit(userLogin)}>
         {/* Email */}
-        <TextField
-          isRequired
-          name='email'
-          type='email'
-          validate={(value) => {
-            if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) {
-              return 'Please enter a valid email address';
-            }
-
-            return null;
-          }}
-        >
-          <Label>Email</Label>
-          <Input placeholder='you@example.com' />
-          <FieldError />
-        </TextField>
+        <FormTextField autoComplete='email' control={control} label='Email' name='email' placeholder='you@example.com' type='email' />
 
         {/* Password */}
-        <TextField
-          isRequired
-          name='password'
-          type='password'
-          validate={(value) => {
-            if (value.length < 8) {
-              return 'Password must be at least 8 characters long';
-            }
+        <FormTextField autoComplete='password' control={control} label='Password' name='password' placeholder='At least 8 characters' type='password' />
 
-            return null;
-          }}
-        >
-          <Label>Password</Label>
-          <Input placeholder='Your Password' />
-          <FieldError />
-        </TextField>
-
-        <Button className='w-full'>Sign in</Button>
+        {error && <p className='text-danger-ink text-sm'>{getErrorMessage(error)}</p>}
+        <Button className='w-full' isPending={isPending} type='submit'>Sign in</Button>
       </Form >
       <p className='text-center'>New here? <Link className='underline' to='/register'>Create an account</Link></p>
     </>

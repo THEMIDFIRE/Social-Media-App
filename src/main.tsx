@@ -4,6 +4,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router"
 
 import { routeTree } from "./routeTree.gen"
 import "@/styles/globals.css"
+import { Provider } from "./provider"
 
 const router = createRouter({ routeTree })
 
@@ -18,7 +19,9 @@ const rootElement = document.getElementById("root")!
 if (!rootElement.innerHTML) {
   ReactDOM.createRoot(rootElement).render(
     <StrictMode>
-      <RouterProvider router={router} />
+      <Provider>
+        <RouterProvider router={router} />
+      </Provider>
     </StrictMode>,
   )
 }
