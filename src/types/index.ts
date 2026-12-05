@@ -19,8 +19,25 @@ export type LoginPayload = {
   password: string
 }
 
-export type ApiResponse<T = unknown> = {
-  success?: boolean
+export type ApiResponse = {
+  success: boolean
   message: string
-  data?: T
+  errors?: string
+  data?: Data
+}
+
+export type Data = {
+  token: string
+  tokenType: string
+  expiresIn: string
+  user: User
+}
+
+export type User = {
+  id: string
+  name: string
+  username: string
+  email: string
+  photo: string
+  cover: string
 }
